@@ -37,7 +37,7 @@
             margin: 0;
             background: var(--bg);
             color: var(--tx);
-            font: 12px/1.4 system-ui, sans-serif;
+            font: 20px/1.4 system-ui, sans-serif;
             min-height: 100dvh
         }
 
@@ -60,7 +60,7 @@
         }
 
         h1 {
-            font-size: 32px
+            font-size: 30px
         }
 
         h2 {
@@ -74,7 +74,7 @@
         small,
         .sub {
             color: var(--sub);
-            font-size: 13px
+            font-size: 16px
         }
 
         button {
@@ -524,7 +524,7 @@
 <body>
     <div id="app">
         <header>
-            <h1>Tiffin +Tracker</h1><button data-a="set" aria-label="Settings">⚙️</button>
+            <h1>Tiffin Tracker </h1><button data-a="set" aria-label="Settings">⚙️</button>
         </header>
         <main id="main"></main>
     </div>
@@ -590,13 +590,13 @@
         function closeLp() { lp = null; $('#lp').classList.remove('show') }
         function exHtml() { const k = Object.keys(S.days).sort(); return `<h3>Export</h3><div class="grid2" style="margin:14px 0"><label>From<input type="date" id="ef" value="${k[0]}"></label><label>To<input type="date" id="et" value="${k[k.length - 1]}"></label></div><div class="row"><button data-a="close">Cancel</button><button data-a="dcsv">Export</button></div>` }
         function setHtml() {
-            return `<h3>Settings</h3><div class="sec"><button class="wide ${pr ? 'act' : ''}" style="margin:0" data-a="tp">Meal prices</button>${pr ? `<div class="grid3" style="margin-top:14px">${MS.map(m => `<label>${NM[m]}<input type="number" inputmode="decimal" data-p="${m}" value="${S.prices[m]}"></label>`).join('')}</div>` : ''}</div>
-<div class="sec"><label>Your name in the chat 🥰<input id="sn" value="${esc(S.name)}"></label></div>
-<div class="sec"><label class="sw"><span>Expense💸 </span><input type="checkbox" id="xt" ${S.expTab ? 'checked' : ''}></label></div>
-<div class="sec"><label class="sw"><span>Sound &amp; vibration</span><input type="checkbox" id="fx" ${S.fx ? 'checked' : ''}></label></div>
-<div class="sec"><label class="sw"><span>Dark theme</span><input type="checkbox" id="dm" ${S.dark ? 'checked' : ''}></label></div>
+            return `<h3>Settings 🛠 </h3><div class="sec"><button class="wide ${pr ? 'act' : ''}" style="margin:0" data-a="tp">Meal prices 💲</button>${pr ? `<div class="grid3" style="margin-top:15px">${MS.map(m => `<label>${NM[m]}<input type="number" inputmode="decimal" data-p="${m}" value="${S.prices[m]}"></label>`).join('')}</div>` : ''}</div>
+<div class="sec"><label>Your name in the chat? 😊<input id="sn" value="${esc(S.name)}"></label></div>
+<div class="sec"><label class="sw"><span>Want Expense tab?💸 </span><input type="checkbox" id="xt" ${S.expTab ? 'checked' : ''}></label></div>
+<div class="sec"><label class="sw"><span>Sound &amp; vibration 🔉</span><input type="checkbox" id="fx" ${S.fx ? 'checked' : ''}></label></div>
+<div class="sec"><label class="sw"><span>Dark theme ☀/☾ </span><input type="checkbox" id="dm" ${S.dark ? 'checked' : ''}></label></div>
 <div class="sec"><button class="wide" style="margin:0" data-a="imc">Import WhatsApp chat ⚡</button></div>
-<div class="sec"><button class="wide" style="margin:0" data-a="csv">Export</button><button class="wide" data-a="cse">Export expense</button><div class="row"><button data-a="exp">Backup</button><button data-a="imb">Restore 🤨'</button></div></div>
+<div class="sec"><button class="wide" style="margin:0" data-a="csv">Export 📤</button><button class="wide" data-a="cse">Export expense 📤</button><div class="row"><button data-a="exp">Backup 🔄</button><button data-a="imb">Restore 🤨</button></div></div>
 <button class="wide danger" data-a="reset">Reset all data</button><button class="wide" data-a="close">Close</button>`}
         function prevHtml() { const p = pend; return `<h3>Import preview</h3><div class="card press" style="margin-top:14px"><p><b>${p.n}</b> days found: ${p.n - p.gap} in the chat, ${p.gap} with no post (marked skipped)</p><p>Taken: ${p.c.b} breakfast, ${p.c.l} lunch, ${p.c.d} dinner = <b>${rs(p.amt)}</b></p>${p.conf.length ? `<label class="sw"><span>Overwrite ${p.conf.length} day(s) you already set</span><input type="checkbox" id="ow"></label>` : ''}</div><div class="row"><button data-a="close">Cancel</button><button data-a="applyc">Import</button></div>` }
         function mHtml() { return md.t === 'day' ? `<h3>${pk(md.k).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</h3><div class="meals">${cards(md.k)}</div><button class="wide" data-a="close">Done</button>` : md.t === 'set' ? setHtml() : md.t === 'ex' ? exHtml() : prevHtml() }
@@ -645,7 +645,7 @@
                     for (const q = pk(f); q <= z; q.setDate(q.getDate() + 1)) { const x = S.days[dk(q)] || {}; let t = 0; const c = MS.map(m => { const e = x[m]; if (e && e.s) { t += e.p; return '✅' } return '❌' }); rows.push([p2(q.getDate()) + '/' + p2(q.getMonth() + 1) + '/' + q.getFullYear(), ...c, '₹' + t]) }
                     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'tiffin-export-' + dk(new Date()) + '.csv'; a.click(); closeM(); break
                 }
-                case 'adde': { const a = parseFloat($('#ea').value); if (!(a > 0)) { toast('Enter an amount above 0'); break } const n = new Date(); S.exp.push({ i: Date.now(), d: dk(n), t: p2(n.getHours()) + ':' + p2(n.getMinutes()), a, n: $('#en').value.trim() }); save(); render(); toast('Saved'); break }
+                case 'adde': { const a = parseFloat($('#ea').value); if (!(a > 0)) { toast('Jab paisa add nhi krna tha to add payment kyu kiya 😤'); break } const n = new Date(); S.exp.push({ i: Date.now(), d: dk(n), t: p2(n.getHours()) + ':' + p2(n.getMinutes()), a, n: $('#en').value.trim() }); save(); render(); toast('Saved'); break }
                 case 'ana': ana = true; anaV = 'ov'; anaMenu = false; anim = true; render(); break; case 'aback': ana = false; anaMenu = false; render(); break;
                 case 'amenu': anaMenu = !anaMenu; render(); break; case 'av': anaV = d.v; anaMenu = false; anim = true; render(); break;
                 case 'wm': { const m = pk(wkS); m.setDate(m.getDate() + 3); const t = +d.d, dm = new Date(m.getFullYear(), m.getMonth() + t + 1, 0).getDate(); wkS = dk(mon(new Date(m.getFullYear(), m.getMonth() + t, Math.min(m.getDate(), dm)))); anim = true; render(); break }
@@ -657,7 +657,7 @@
                 case 'xsave': { const x = S.exp.find(v => v.i === lp.i), dv = $('#xd').value, tv = $('#xt2').value; if (!dv || !tv) { toast('Choose date and time'); break } x.d = dv; x.t = tv; save(); closeLp(); render(); break }
                 case 'xdel': if (await ask('Delete this expense?', 'Delete')) { withUndo('Expense deleted', () => { S.exp = S.exp.filter(v => v.i !== lp.i); save(); closeLp(); render() }) } break;
                 case 'cse': {
-                    if (!S.exp.length) { toast(' Oyeee ,No expenses to export'); break } const qt = v => '"' + String(v).replace(/"/g, '""') + '"';
+                    if (!S.exp.length) { toast(' Oyeeeee , there is No expenses to export 🤨🤨'); break } const qt = v => '"' + String(v).replace(/"/g, '""') + '"';
                     const rows = [['Date', 'Time', 'Amount', 'Note'], ...[...S.exp].sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t) || a.i - b.i).map(x => [fd(x.d), ft(x.t), '₹' + x.a, qt(x.n || '')])];
                     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'tiffin-expense-' + dk(new Date()) + '.csv'; a.click(); break
                 }
