@@ -2,6 +2,14 @@ name: Build Tiffin Track APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Release banao (app me update popup aayega)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -34,6 +42,11 @@ jobs:
             ./ www/
           ls -la www
 
+      - name: Set build number in app
+        run: |
+          sed -i "s/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/" www/index.html
+          grep -n "APP_BUILD" www/index.html
+
       - name: Create Capacitor project
         run: |
           npm init -y
@@ -54,7 +67,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon && break
+            echo "Attempt $i failed, waiting 60s..."
+            sleep 60
+            if [ $i -eq 3 ]; then exit 1; fi
+          done
 
       - name: Sign APK
         env:
@@ -80,3 +98,12 @@ jobs:
         with:
           name: TiffinTrack-APK
           path: TiffinTrack.apk
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" TiffinTrack.apk \
+            --title "Tiffin Track build ${{ github.run_number }}" \
+            --notes "Naya update. APK download karke purane app ke upar install karo."
