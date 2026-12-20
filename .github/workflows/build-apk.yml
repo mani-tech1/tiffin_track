@@ -43,6 +43,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate app icons
+        run: |
+          npm install @capacitor/assets
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#ff9466' \
+            --iconBackgroundColorDark '#fa9b73'
+          npx cap sync android
+
       - name: Build debug APK
         working-directory: android
         run: |
@@ -55,5 +63,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TiffinTrack-APK
+          name: Tiffin-Track-APK
           path: TiffinTrack.apk
