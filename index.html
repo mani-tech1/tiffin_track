@@ -548,7 +548,7 @@ async function checkForUpdate() {
     const rel = await r.json();
     const latest = parseInt(String(rel.tag_name).replace(/\D/g, ''), 10);
     if (APP_BUILD > 0 && latest > APP_BUILD) {
-      if (confirm('Naya update available hai. Download page kholein?')) {
+      if (confirm('Aapka build: ' + APP_BUILD + ', naya: ' + latest + '. Download page kholein?')) {
         window.open(rel.html_url, '_blank');
       }
     }
