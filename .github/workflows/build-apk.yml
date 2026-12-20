@@ -28,6 +28,7 @@ jobs:
           rsync -a \
             --exclude='.git' --exclude='.github' --exclude='www' \
             --exclude='android' --exclude='node_modules' \
+            --exclude='assets' \
             --exclude='package.json' --exclude='package-lock.json' \
             --exclude='capacitor.config.*' \
             ./ www/
@@ -45,21 +46,37 @@ jobs:
         run: |
           npm install @capacitor/assets
           npx capacitor-assets generate --android \
-            --iconBackgroundColor '#ff9466' \
-            --iconBackgroundColorDark '#fa9b73'
+            --iconBackgroundColor '#F9733A' \
+            --iconBackgroundColorDark '#F9733A'
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Build release APK (unsigned)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk TiffinTrack.apk
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tiffin.keystore"
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -v -p 4 "$UNSIGNED" aligned.apk
+          "$ANDROID_HOME/build-tools/$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/tiffin.keystore" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out TiffinTrack.apk aligned.apk
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify TiffinTrack.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Tiffin-Track-APK
+          name: TiffinTrack-APK
           path: TiffinTrack.apk
