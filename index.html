@@ -68,13 +68,13 @@
         }
 
         h3 {
-            font-size: 22px
+            font-size: 18px
         }
 
         small,
         .sub {
             color: var(--sub);
-            font-size: 12px
+            font-size: 11px
         }
 
         button {
@@ -528,7 +528,7 @@
         </header>
         <main id="main"></main>
     </div>
-    <nav><button data-t="today">Today</button><button data-t="cal">Calendar!</button><button
+    <nav><button data-t="today">Today</button><button data-t="cal">Calendar</button><button
             data-t="pay">Payments</button></nav>
     <div class="ov" id="modal">
         <div id="mbody"></div>
@@ -539,6 +539,22 @@
     <input type="file" id="fc" accept=".txt,text/plain" hidden><input type="file" id="fb"
         accept=".json,application/json" hidden>
     <script>
+        const APP_BUILD = 0; // workflow isko build number se badal deta hai
+
+async function checkForUpdate() {
+  try {
+    const r = await fetch('https://api.github.com/repos/mani-tech1/tiffin_track/releases/latest');
+    if (!r.ok) return;
+    const rel = await r.json();
+    const latest = parseInt(String(rel.tag_name).replace(/\D/g, ''), 10);
+    if (APP_BUILD > 0 && latest > APP_BUILD) {
+      if (confirm('Naya update available hai. Download page kholein?')) {
+        window.open(rel.html_url, '_blank');
+      }
+    }
+  } catch (e) { /* offline ho to chup-chap skip */ }
+}
+window.addEventListener('load', checkForUpdate);
         const $ = s => document.querySelector(s), K = 'tiffin_v1', MS = ['b', 'l', 'd'], NM = { b: 'Breakfast', l: 'Lunch', d: 'Dinner' }, EM = { b: '🌅', l: '🍱', d: '🌙' };
         const p2 = n => String(n).padStart(2, '0'), dk = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), pk = k => { const a = k.split('-'); return new Date(+a[0], a[1] - 1, +a[2]) };
         const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), rs = n => '₹' + n;
